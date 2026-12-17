@@ -29,51 +29,31 @@
  * Version: $Id$
  */
 
-#ifndef _INCLUDE_SOURCEMOD_EXTENSION_CONFIG_H_
-#define _INCLUDE_SOURCEMOD_EXTENSION_CONFIG_H_
+#ifndef _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
+#define _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
 
 /**
- * @file smsdk_config.h
- * @brief Contains macros for configuring basic extension information.
+ * @file extension.h
+ * @brief Regex extension code header.
  */
 
-/* Basic information exposed publicly */
-#define SMEXT_CONF_NAME			"Regex"
-#define SMEXT_CONF_DESCRIPTION	"Provides regex natives for plugins"
-#define SMEXT_CONF_VERSION		""
-#define SMEXT_CONF_AUTHOR		"AlliedModders LLC"
-#define SMEXT_CONF_URL			"http://www.sourcemod.net/"
-#define SMEXT_CONF_LOGTAG		"REGEX"
-#define SMEXT_CONF_LICENSE		"GPL"
-#define SMEXT_CONF_DATESTRING	""
+#include <IHandleSys.h>
+#include <sp_vm_api.h>
 
-/** 
- * @brief Exposes plugin's main interface.
- */
-#define SMEXT_LINK(name) SDKExtension *g_pExtensionIface = name;
+using namespace SourceMod;
+using namespace SourcePawn;
 
-/**
- * @brief Sets whether or not this plugin required Metamod.
- * NOTE: Uncomment to enable, comment to disable.
- */
-//#define SMEXT_CONF_METAMOD		
+class RegexHandler: public IHandleTypeDispatch
+{
+public:
+	void OnHandleDestroy(HandleType_t type, void *object);
+};
 
-/** Enable interfaces you want to use here by uncommenting lines */
-//#define SMEXT_ENABLE_FORWARDSYS
-#define SMEXT_ENABLE_HANDLESYS
-//#define SMEXT_ENABLE_PLAYERHELPERS
-//#define SMEXT_ENABLE_DBMANAGER
-//#define SMEXT_ENABLE_GAMECONF
-//#define SMEXT_ENABLE_MEMUTILS
-//#define SMEXT_ENABLE_GAMEHELPERS
-//#define SMEXT_ENABLE_TIMERSYS
-//#define SMEXT_ENABLE_THREADER
-//#define SMEXT_ENABLE_LIBSYS
-//#define SMEXT_ENABLE_MENUS
-//#define SMEXT_ENABLE_ADTFACTORY
-//#define SMEXT_ENABLE_PLUGINSYS
-//#define SMEXT_ENABLE_ADMINSYS
-//#define SMEXT_ENABLE_TEXTPARSERS
-//#define SMEXT_ENABLE_USERMSGS
+extern RegexHandler g_RegexHandler;
+extern HandleType_t g_RegexHandle;
 
-#endif // _INCLUDE_SOURCEMOD_EXTENSION_CONFIG_H_
+
+// Natives
+extern const sp_nativeinfo_t regex_natives[];
+
+#endif // _INCLUDE_SOURCEMOD_EXTENSION_PROPER_H_
