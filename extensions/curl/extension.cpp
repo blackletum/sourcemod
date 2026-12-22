@@ -29,12 +29,15 @@
  * Version: $Id$
  */
 
-#include <sourcemod_version.h>
 #include "extension.h"
+
 #include <stdarg.h>
-#include <sm_platform.h>
+#include <string.h>
+
 #include <curl/curl.h>
 #include "curlapi.h"
+#include <sm_platform.h>
+#include <sourcemod_version.h>
 
 /**
  * @file extension.cpp
@@ -62,11 +65,17 @@ bool CurlExt::SDK_OnLoad(char *error, size_t maxlength, bool late)
 		return false;
 	}
 
+#if defined PLATFORM_LINUX
+	g_webternet.InitCertPath(smutils->GetCoreConfigValue("LinuxCertPath"));
+#endif
+
 	if (!sharesys->AddInterface(myself, &g_webternet))
 	{
 		smutils->Format(error, maxlength, "Could not add IWebternet interface");
 		return false;
 	}
+
+	sharesys->AddCapabilityProvider(myself, this, FEATURECAP_WEBTERNET_TLS);
 
 	return true;
 }
@@ -74,6 +83,7 @@ bool CurlExt::SDK_OnLoad(char *error, size_t maxlength, bool late)
 void CurlExt::SDK_OnUnload()
 {
 	curl_global_cleanup();
+	sharesys->DropCapabilityProvider(myself, this, FEATURECAP_WEBTERNET_TLS);
 }
 
 const char *CurlExt::GetExtensionVerString()
@@ -84,5 +94,12 @@ const char *CurlExt::GetExtensionVerString()
 const char *CurlExt::GetExtensionDateString()
 {
 	return SOURCEMOD_BUILD_TIME;
+}
+
+FeatureStatus CurlExt::GetFeatureStatus(FeatureType type, const char *name)
+{
+	if (type == FeatureType_Capability && strcmp(name, FEATURECAP_WEBTERNET_TLS) == 0)
+		return FeatureStatus_Available;
+	return FeatureStatus_Unknown;
 }
 

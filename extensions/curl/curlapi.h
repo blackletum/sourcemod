@@ -32,8 +32,11 @@
 #ifndef _INCLUDE_SOURCEMOD_CURLAPI_IMPL_H_
 #define _INCLUDE_SOURCEMOD_CURLAPI_IMPL_H_
 
+#include <string>
+
 #include <IWebternet.h>
 #include <curl/curl.h>
+#include <sm_platform.h>
 
 using namespace SourceMod;
 
@@ -83,6 +86,13 @@ public:
 public:
 	IWebTransfer *CreateSession();
 	IWebForm *CreateForm();
+#if defined PLATFORM_LINUX
+public:
+	void InitCertPath(const char *configured_path);
+	const std::string &cert_path() const { return cert_path_; }
+private:
+	std::string cert_path_;
+#endif
 };
 
 extern Webternet g_webternet;
